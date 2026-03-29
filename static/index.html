@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brit-Value — UK Housing & Opportunity</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🏡 Brit-Value</h1>
+    <p>Multi-Criteria Visual Analytics for UK Housing &amp; Opportunity</p>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- ── Left: Controls ── -->
+  <div id="controls">
+    <div id="controls-header">
+      Weight Criteria
+      <span id="info-btn">ℹ</span>
+      <div id="info-popup" style="display:none">
+        <strong>Hybrid AHP + TOPSIS:</strong><br/>
+        <em>Step 1 — AHP:</em> Compare the 5 pillars against each other to set their relative importance. Enter how many times more important one pillar is vs another (1=equal, 9=extremely more important).<br/><br/>
+        <em>Step 2 — Sliders:</em> Within each pillar, drag sliders to tune which individual criteria matter. Set 0 to ignore a criterion.<br/><br/>
+        <em>Step 3 — Rank:</em> AHP pillar weights × slider within-pillar weights are combined and fed into TOPSIS.
+      </div>
+    </div>
+
+    <!-- Step 1: AHP pillar comparison (collapsed by default) -->
+    <button id="ahp-toggle-btn" onclick="toggleAHPSection()">&#9658; Advanced: Set Pillar Priorities (AHP)</button>
+    <div id="ahp-advanced" style="display:none">
+      <div id="ahp-pillar-section">
+        <div class="step-header">
+          <span class="step-badge">1</span> Compare Pillars (AHP)
+          <span id="ahp-cr-badge"></span>
+          <span class="ahp-help-btn" id="ahp-help-btn">?</span>
+        </div>
+
+        <div id="ahp-help-popup">
+          <strong>How to fill the matrix</strong><br/><br/>
+          Each cell asks: <em>"How many times more important is the row pillar compared to the column pillar?"</em><br/><br/>
+          <strong>Scale (Saaty 1–9):</strong><br/>
+          1 = equally important<br/>
+          3 = moderately more important<br/>
+          5 = strongly more important<br/>
+          7 = very strongly more important<br/>
+          9 = extremely more important<br/>
+          Values between (e.g. 2, 4, 6, 8) are fine for intermediate judgements.<br/><br/>
+          <strong>Min / Max:</strong> 1 (equal) to 9 (extreme). The reciprocal cells (lower triangle) fill automatically — you only edit the upper triangle.<br/><br/>
+          <strong>Things to keep in mind:</strong><br/>
+          • Be consistent — if Housing &gt; Deprivation and Deprivation &gt; Transport, then Housing should also &gt; Transport<br/>
+          • Avoid extreme values unless you genuinely want one pillar to dominate<br/>
+          • You don't need to be perfect — small inconsistencies are normal<br/><br/>
+          <strong>What is CR (Consistency Ratio)?</strong><br/>
+          CR measures whether your comparisons are logically consistent. It's calculated from how much your judgements deviate from a perfectly consistent set.<br/><br/>
+          <span style="color:#1e8449">&#10003; CR &lt; 0.10</span> — acceptable. Your comparisons are consistent enough to trust.<br/>
+          <span style="color:#c0392b">&#9888; CR &ge; 0.10</span> — too inconsistent. Revisit your values. Common cause: saying A is 9&times; more important than B, but also B is 5&times; more important than C, while A is only 2&times; more important than C — that contradicts itself.<br/><br/>
+          <em>If CR is red, adjust one or two cells to bring it down before ranking.</em>
+        </div>
+
+        <div class="ahp-hint">Row vs column — enter how many times more important the row is (1–9). Lower triangle fills automatically.</div>
+        <div id="ahp-pillar-matrix"></div>
+      </div>
+    </div>
+
+    <!-- Step 2: Sliders within pillars -->
+    <div id="sliders-section">
+      <div class="step-header">
+        <span class="step-badge">2</span> Fine-tune Within Pillars
+      </div>
+      <div id="sliders-panel"></div>
+    </div>
+
+    <button id="reset-btn" onclick="resetWeightingPanel()">↺ Reset</button>
+
+    <!-- Score threshold filter (shown after ranking) -->
+    <div id="threshold-row">
+      <label>
+        Filter: show top areas only (score ≥ <span id="threshold-val">0.00</span>)
+      </label>
+      <input type="range" id="threshold-slider" min="0" max="1" step="0.05" value="0"
+             oninput="onThresholdChange(this.value)" />
+      <div style="font-size:0.7rem;color:#999;margin-top:2px">
+        Drag right to hide lower-ranked areas from the map
+      </div>
+    </div>
+
+    <button id="rank-btn" onclick="runRank()">▶ Rank Neighbourhoods</button>
+    <div id="status-bar">Ready — click Rank to start</div>
+  </div>
+
+  <!-- ── Centre: Map ── -->
+  <div id="map-container">
+    <div id="map"></div>
+    <div id="map-legend">
+      <div class="legend-title">Opportunity Score</div>
+      <div class="legend-bar"></div>
+      <div class="legend-labels"><span>Low</span><span>High</span></div>
+    </div>
+  </div>
+
+  <!-- ── Right: Charts ── -->
+  <div id="charts">
+    <div id="charts-header">
+      <div>Area Detail</div>
+      <div id="selected-lsoa-name">Click an area on the map</div>
+    </div>
+    <div id="charts-body">
+      <div class="chart-section">
+        <div class="chart-title">Top 10 Ranked Areas</div>
+        <div id="results-list"></div>
+      </div>
+
+      <!-- Area detail card — shown on LSOA click -->
+      <div class="chart-section" id="detail-card" style="display:none">
+        <div class="chart-title">Area Breakdown</div>
+        <div id="detail-criteria-warning" style="display:none;font-size:0.75rem;color:#e67e22;margin-bottom:6px;padding:4px 6px;background:#fef9e7;border-radius:4px;border-left:3px solid #e67e22"></div>
+        <div id="detail-content"></div>
+      </div>
+
+      <div class="chart-section">
+        <div class="chart-title">Pillar Radar Chart</div>
+        <svg id="radar-chart"></svg>
+      </div>
+      <div class="chart-section">
+        <div class="chart-title">Score Contribution (Sankey)</div>
+        <svg id="sankey-chart"></svg>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="tooltip"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="app.js?v=14"></script>
+</body>
+</html>

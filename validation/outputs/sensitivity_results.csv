@@ -1,0 +1,16 @@
+parameter,value,is_default,spearman_rho_vs_default
+skewness_threshold,0.75,False,0.9999999999999998
+skewness_threshold,1.0,True,0.9999999999999998
+skewness_threshold,1.25,False,0.9999999999999998
+skewness_threshold,1.5,False,0.6750590953149641
+percentile_bounds,2.5/97.5,False,0.9992705997814039
+percentile_bounds,5.0/95.0,True,0.9999999999999998
+percentile_bounds,10.0/90.0,False,0.9940250249560657
+ridge_epsilon,1e-08,False,0.9999999999999998
+ridge_epsilon,1e-06,True,0.9999999999999998
+ridge_epsilon,0.0001,False,0.9999999999999998
+alpha,0.5,False,0.9813252008112339
+alpha,0.6,False,0.9937466147038279
+alpha,0.7,False,0.9993567486900271
+alpha,0.8,False,0.9994062433883052
+alpha,0.9,False,0.9951030280454912

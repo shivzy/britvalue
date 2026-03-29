@@ -1,0 +1,3 @@
+variable,morans_i,p_value
+C_i (raw closeness coefficient),0.5167230743867965,0.0
+C_i_SA (spatially-smoothed closeness coefficient),0.6708729578386016,0.0

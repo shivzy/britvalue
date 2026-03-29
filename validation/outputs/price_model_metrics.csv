@@ -1,0 +1,41 @@
+# Overall MAE and MAPE
+metric,value
+mae_mean,80569.74
+mae_median,33050.64
+mape_mean,23.1961
+mape_median,12.7078
+
+# Breakdown by property_type
+property_type,mae_mean,mape_mean,count
+D,128918.14,26.2379,31260
+F,54692.57,32.2856,28335
+S,73989.72,17.672,34724
+T,64956.26,18.6277,35204
+
+# Breakdown by region
+region,mae_mean,mape_mean,count
+East Midlands,42943.92,20.8047,10151
+East of England,63378.87,19.2888,14188
+London,242734.94,26.3087,16638
+North East,42446.34,27.0264,5986
+North West,50672.23,26.2786,16304
+South East,77401.32,20.7875,21451
+South West,64419.12,22.3889,12998
+West Midlands,47514.71,22.333,12982
+Yorkshire and The Humber,47194.78,25.1518,12010
+
+# Coverage statistics
+metric,value
+total_groups_evaluated,129523.0
+evaluated_lsoas,35669.0
+master_table_lsoas,33755.0
+uncovered_lsoas,2.0
+coverage_pct,105.67
+
+# price_trend_pct distribution
+metric,value
+mean,8.5239
+median,4.0093
+std,44.6511
+p5,-22.7021
+p95,53.3272
