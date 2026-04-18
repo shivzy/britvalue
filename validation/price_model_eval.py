@@ -1,15 +1,6 @@
-"""
-validation/price_model_eval.py — Evaluate price prediction model and produce metrics report.
+"""Price prediction model evaluation — MAE/MAPE by property type and region.
 
-Loads data/price_forecast.csv and computes:
-  - Overall MAE (mean and median) and MAPE (mean and median)
-  - Breakdown by property_type (D/S/T/F/O)
-  - Breakdown by region (joined from master_table.csv)
-  - Coverage stats
-  - Distribution stats for price_trend_pct
-
-Writes results to validation/outputs/price_model_metrics.csv
-Prints a human-readable summary to stdout.
+Output: validation/outputs/price_model_metrics.csv
 """
 
 import os
@@ -110,10 +101,7 @@ def write_csv(sections: list, output_path: str):
 
 
 def print_summary(overall, by_type, by_reg, coverage, trend):
-    sep = "-" * 60
-    print(sep)
     print("PRICE MODEL EVALUATION REPORT")
-    print(sep)
 
     print("\n[1] OVERALL METRICS")
     print(f"  MAE  — mean: £{overall.loc[overall.metric=='mae_mean','value'].values[0]:,.2f}  "
@@ -147,7 +135,6 @@ def print_summary(overall, by_type, by_reg, coverage, trend):
     print(f"  Std:    {td['std']:.2f}%")
     print(f"  5th pct:{td['p5']:.2f}%")
     print(f"  95th pct:{td['p95']:.2f}%")
-    print(sep)
 
 
 def main():

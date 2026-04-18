@@ -1,13 +1,6 @@
-"""
-validation/moran.py — Moran's I spatial autocorrelation analysis.
+"""Moran's I spatial autocorrelation on raw and smoothed TOPSIS scores.
 
-Computes Moran's I on:
-  - Raw closeness coefficients C_i (before spatial smoothing)
-  - Spatially-smoothed coefficients C_i_SA (after spatial smoothing)
-
-Uses the precomputed Queen contiguity spatial weights matrix from artifacts.
-
-Outputs: validation/outputs/morans_i.csv
+Output: validation/outputs/morans_i.csv
 """
 
 from __future__ import annotations
@@ -29,22 +22,12 @@ logger = logging.getLogger(__name__)
 OUTPUT_DIR = Path("validation/outputs")
 
 
-def morans_i(
-    values: np.ndarray,
-    W: scipy.sparse.csr_matrix,
-) -> Tuple[float, float]:
-    """
-    Compute Moran's I statistic and two-tailed p-value (normal approximation).
+def morans_i(values: np.ndarray, W: scipy.sparse.csr_matrix) -> Tuple[float, float]:
+    """Compute Moran's I and two-tailed p-value (normal approximation).
 
-    Parameters
-    ----------
-    values : np.ndarray, shape (n,)
-    W : scipy.sparse.csr_matrix, shape (n, n) — row-normalised weights
-
-    Returns
-    -------
-    I : float  — Moran's I statistic
-    p_value : float — two-tailed p-value
+    :param values: array of values, shape (n,)
+    :param W: row-normalised spatial weights matrix, shape (n, n)
+    :return: (I, p_value)
     """
     n = len(values)
     z = values - values.mean()
@@ -135,10 +118,7 @@ def _compute_closeness_coefficients(
     return C, C_sa
 
 
-def run_morans_i(
-    master_df: pd.DataFrame,
-    artifacts: SATopsissArtifacts,
-) -> pd.DataFrame:
+def run_morans_i(master_df: pd.DataFrame, artifacts: SATopsissArtifacts) -> pd.DataFrame:
     """Compute Moran's I for raw C_i and smoothed C_i_SA."""
     logger.info("Computing Moran's I ...")
 

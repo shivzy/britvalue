@@ -1,15 +1,8 @@
-"""
-validation/ablation.py — Ablation study for SA-TOPSIS innovations.
+"""Ablation study for SA-TOPSIS innovations.
 
-Runs 6 variants under equal weights and computes Spearman's rho vs vanilla TOPSIS:
-  1. Vanilla TOPSIS (baseline)
-  2. Innovation 1 only — criterion-adaptive normalisation
-  3. Innovation 2 only — criterion-adaptive ideal/anti-ideal bounds
-  4. Innovation 3 only — Mahalanobis distance with regional covariance
-  5. Innovation 4 only — spatial smoothing via Queen contiguity
-  6. Full SA-TOPSIS (all four innovations)
+Runs 6 variants under equal weights and computes Spearman's rho vs vanilla TOPSIS.
 
-Outputs: validation/outputs/ablation_results.csv
+Output: validation/outputs/ablation_results.csv
 """
 
 from __future__ import annotations
@@ -41,7 +34,7 @@ def _equal_weight_vector(criteria_keys: List[str]) -> Dict[str, float]:
 
 
 def _rank_vanilla(master_df: pd.DataFrame) -> pd.Series:
-    """Vanilla TOPSIS — standard vector norm, Euclidean distance, no smoothing."""
+    """Vanilla TOPSIS ranking."""
     weights = equal_weights()
     ranked, _ = topsis_rank(master_df, weights)
     return ranked.set_index("lsoa_code")["topsis_rank"]
@@ -56,16 +49,13 @@ def _rank_custom(
     use_smoothing: bool,
     alpha: float = ALPHA,
 ) -> pd.Series:
-    """
-    Generalised ranking function toggling each SA-TOPSIS innovation.
-    Always uses equal weights across all criteria.
-    """
+    """Generalised ranking function toggling each SA-TOPSIS innovation."""
     criteria_keys = artifacts.criteria_keys
     n_criteria = len(criteria_keys)
     n_lsoas = artifacts.normalized_matrix.shape[0]
     w = np.ones(n_criteria, dtype=np.float64) / n_criteria
 
-    # --- Normalisation ---
+    # Normalisation
     if use_adaptive_norm:
         R = artifacts.normalized_matrix.copy()
     else:
@@ -85,7 +75,7 @@ def _rank_custom(
             col[valid_mask] = valid_values / norm_val
             R[:, col_idx] = col
 
-    # --- Weighted normalised matrix (equal weights, null-safe) ---
+    # Weighted normalised matrix (equal weights, null-safe)
     null_mask = np.isnan(R)
     row_weights = np.where(null_mask, 0.0, w)
     row_weight_sums = row_weights.sum(axis=1, keepdims=True)
@@ -93,7 +83,7 @@ def _rank_custom(
     row_weights = row_weights / row_weight_sums
     V = np.where(null_mask, 0.0, R) * row_weights
 
-    # --- PIS / NIS ---
+    # PIS / NIS
     if use_adaptive_bounds:
         pis_raw = np.array([artifacts.bounds[k]["pis"] for k in criteria_keys])
         nis_raw = np.array([artifacts.bounds[k]["nis"] for k in criteria_keys])
@@ -105,7 +95,7 @@ def _rank_custom(
     nis = nis_raw * w
     V = np.clip(V, np.minimum(pis, nis), np.maximum(pis, nis))
 
-    # --- Distances ---
+    # Distances
     d_plus = np.zeros(n_lsoas, dtype=np.float64)
     d_minus = np.zeros(n_lsoas, dtype=np.float64)
 
@@ -125,12 +115,12 @@ def _rank_custom(
         d_plus = np.sqrt(np.sum((V - pis) ** 2, axis=1))
         d_minus = np.sqrt(np.sum((V - nis) ** 2, axis=1))
 
-    # --- Closeness coefficient ---
+    # Closeness coefficient
     denom = d_plus + d_minus
     denom[denom == 0.0] = 1e-10
     C = d_minus / denom
 
-    # --- Spatial smoothing ---
+    # Spatial smoothing
     if use_smoothing:
         neighbour_sums = np.array(artifacts.W.sum(axis=1)).ravel()
         C_sa = alpha * C + (1.0 - alpha) * artifacts.W.dot(C)
@@ -178,10 +168,7 @@ def _spearman_per_region(
 # Main runner
 # ---------------------------------------------------------------------------
 
-def run_ablation(
-    master_df: pd.DataFrame,
-    artifacts: SATopsissArtifacts,
-) -> pd.DataFrame:
+def run_ablation(master_df: pd.DataFrame, artifacts: SATopsissArtifacts) -> pd.DataFrame:
     """Run all 6 ablation variants; return DataFrame of Spearman's rho results."""
     logger.info("Running ablation study ...")
 

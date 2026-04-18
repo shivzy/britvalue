@@ -1,15 +1,8 @@
-"""
-validation/sensitivity.py — Sensitivity analysis for SA-TOPSIS parameters.
+"""Sensitivity analysis for SA-TOPSIS parameters.
 
-Varies one parameter at a time (holding others at default) and computes
-Spearman's rho vs the default SA-TOPSIS ranking:
+Varies one parameter at a time and computes Spearman's rho vs the default SA-TOPSIS ranking.
 
-  - Skewness threshold (Innovations 1 & 2): [0.75, 1.0, 1.25, 1.5]
-  - Percentile bounds (Innovation 2): [2.5/97.5, 5/95, 10/90]
-  - Ridge epsilon (Innovation 3): [1e-8, 1e-6, 1e-4]
-  - Spatial smoothing alpha (Innovation 4): [0.5, 0.6, 0.7, 0.8, 0.9]
-
-Outputs: validation/outputs/sensitivity_results.csv
+Output: validation/outputs/sensitivity_results.csv
 """
 
 from __future__ import annotations

@@ -1,23 +1,10 @@
-"""
-process_jts.py — Extract travel time columns from JTS files to LSOA-level CSV.
+"""Extract travel time columns from JTS files to LSOA-level CSV.
 
-Inputs:
-  data/travel_time/jts0505.xlsx  — GPs
-  data/travel_time/jts0506.xlsx  — Hospitals
-  data/travel_time/jts0508.xlsx  — Town Centres
-
+Inputs: data/travel_time/jts0505.xlsx (GPs), jts0506.xlsx (Hospitals), jts0508.xlsx (Town Centres)
 Output: data/travel_times.csv
-
-Columns extracted (average travel time in minutes):
-  lsoa_code,
-  gp_pt_mins, gp_car_mins, gp_walk_mins,
-  hosp_pt_mins, hosp_car_mins, hosp_walk_mins,
-  town_pt_mins, town_car_mins, town_walk_mins
 """
 
 import pandas as pd
-
-HEADER_ROW = 6  # 0-indexed row where column names live (row 7 in Excel)
 
 FILES = {
     "gp":   ("data/travel_time/jts0505.xlsx", 6, {
@@ -42,20 +29,17 @@ FILES = {
 
 
 def load_jts(path: str, header_row: int, col_map: dict) -> pd.DataFrame:
+    """Load a JTS Excel file and return renamed LSOA-level DataFrame."""
     xl = pd.ExcelFile(path)
     sheet = xl.sheet_names[1]
     df = pd.read_excel(path, sheet_name=sheet, header=header_row)
     df = df.rename(columns={"LSOA_code": "lsoa_code"})
     keep = ["lsoa_code"] + list(col_map.keys())
     df = df[keep].rename(columns=col_map)
-    # England LSOAs only (start with E)
     df = df[df["lsoa_code"].str.startswith("E", na=False)]
     return df
 
 
-# ---------------------------------------------------------------------------
-# Load and merge all three
-# ---------------------------------------------------------------------------
 dfs = []
 for label, (path, header_row, col_map) in FILES.items():
     df = load_jts(path, header_row, col_map)
@@ -70,9 +54,6 @@ print(f"\nMerged: {merged.shape}")
 print(f"Nulls:\n{merged.isnull().sum()}")
 print(merged.head(3).to_string())
 
-# ---------------------------------------------------------------------------
-# Save
-# ---------------------------------------------------------------------------
 OUTPUT = "data/travel_times.csv"
 merged.to_csv(OUTPUT, index=False)
 print(f"\nSaved -> {OUTPUT}")

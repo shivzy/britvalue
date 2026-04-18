@@ -1,16 +1,7 @@
 from dataclasses import dataclass
 from typing import Dict, List
 
-
-# ---------------------------------------------------------------------------
-# Criteria metadata — single source of truth
-# Imported by sa_topsis.py, api.py, ahp.py, topsis_engine.py
-# ---------------------------------------------------------------------------
 # direction: 'benefit' = higher is better, 'cost' = lower is better
-# label:     user-facing slider label
-# tooltip:   explanation shown in the UI
-# group:     pillar grouping for the UI
-
 CRITERIA_META: Dict[str, dict] = {
     "median_price": {
         "direction": "cost",
@@ -21,7 +12,7 @@ CRITERIA_META: Dict[str, dict] = {
     "price_trend_pct": {
         "direction": "benefit",
         "label":     "Price Trend",
-        "tooltip":   "Predicted % price change next year. Higher = stronger growth expected. Based on log-linear trend model fitted to historical annual medians.",
+        "tooltip":   "Predicted % price change next year. Higher = stronger growth expected. Based on Holt's double exponential smoothing fitted to historical annual medians.",
         "group":     "Housing Cost",
     },
     "income_rank": {
@@ -116,10 +107,6 @@ CRITERIA_META: Dict[str, dict] = {
     },
 }
 
-# ---------------------------------------------------------------------------
-# Pillar definitions — order matters for AHP matrix row/column alignment
-# ---------------------------------------------------------------------------
-
 PILLARS: List[dict] = [
     {"key": "Housing Cost",      "label": "Housing Cost"},
     {"key": "Deprivation",       "label": "Deprivation"},
@@ -128,28 +115,16 @@ PILLARS: List[dict] = [
     {"key": "Green Space",       "label": "Green Space"},
 ]
 
-# ---------------------------------------------------------------------------
-# SA-TOPSIS constants
-# ---------------------------------------------------------------------------
-
-ALPHA: float = 0.75               # spatial smoothing parameter (fixed)
-SKEWNESS_THRESHOLD: float = 1.0   # threshold for adaptive normalisation
-RIDGE_EPSILON: float = 1e-6       # ridge regularisation term
-CONDITION_THRESHOLD: float = 1e10  # condition number threshold for ridge
-
-# ---------------------------------------------------------------------------
-# Saaty RI table for AHP consistency ratio calculation
-# ---------------------------------------------------------------------------
+ALPHA: float = 0.75
+SKEWNESS_THRESHOLD: float = 1.0
+RIDGE_EPSILON: float = 1e-6
+CONDITION_THRESHOLD: float = 1e10
 
 SAATY_RI: Dict[int, float] = {
     1: 0.0, 2: 0.0, 3: 0.58, 4: 0.90, 5: 1.12,
     6: 1.24, 7: 1.32, 8: 1.41, 9: 1.45, 10: 1.49,
 }
 
-
-# ---------------------------------------------------------------------------
-# Legacy pipeline config (retained for backward compatibility)
-# ---------------------------------------------------------------------------
 
 @dataclass
 class PipelineConfig:
