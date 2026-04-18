@@ -1,6 +1,6 @@
 // ============================================================
 // Brit-Value — app.js
-// Leaflet choropleth map + D3 radar + D3 sankey
+// Leaflet choropleth map + D3 radar + D3 score contribution chart
 // ============================================================
 
 const API = 'http://localhost:8000';
@@ -304,7 +304,16 @@ function recalcAHPPillarWeights() {
 
 // ── Combined AHP × Slider weights ─────────────────────────
 function getCombinedWeights() {
-  // Group slider values by pillar
+  // Only apply AHP pillar scaling when the AHP section is actually expanded by the user
+  const ahpSection = document.getElementById('ahp-advanced');
+  const ahpActive = ahpPillarWeights !== null && ahpSection && ahpSection.style.display === 'block';
+
+  // Without AHP: just return raw slider values (non-zero only)
+  if (!ahpActive) {
+    return getSliderWeights();
+  }
+
+  // With AHP: scale slider shares by pillar weights
   const pillarSliderSums = {};
   const sliderVals = {};
   PILLARS.forEach(p => { pillarSliderSums[p.key] = 0; });
@@ -318,12 +327,11 @@ function getCombinedWeights() {
 
   const weights = {};
   criteriaList.forEach(c => {
-    const pillarW = ahpPillarWeights?.[c.group] ?? (1 / PILLARS.length);
+    const pillarW = ahpPillarWeights[c.group] ?? (1 / PILLARS.length);
     const pillarSum = pillarSliderSums[c.group] || 0;
-    // If all sliders in a pillar are 0, distribute pillar weight equally
-    const sliderShare = pillarSum > 0
-      ? sliderVals[c.key] / pillarSum
-      : 1 / criteriaList.filter(x => x.group === c.group).length;
+    // If all sliders in a pillar are 0, skip — don't inject phantom weights
+    if (pillarSum === 0) return;
+    const sliderShare = sliderVals[c.key] / pillarSum;
     const w = pillarW * sliderShare;
     if (w > 0) weights[c.key] = w;
   });
@@ -346,9 +354,11 @@ async function runRank() {
   const weights = getCombinedWeights();
   const url  = `${API}/rank`;
 
-  // Include ahp_pillar_matrix only when AHP section is expanded
+  // Include ahp_pillar_matrix only when AHP section is expanded by the user
+  const ahpSection = document.getElementById('ahp-advanced');
+  const ahpActive = ahpPillarWeights !== null && ahpSection && ahpSection.style.display === 'block';
   const body = { weights, top_n: 33755 };
-  if (ahpPillarWeights !== null) {
+  if (ahpActive) {
     // Reconstruct the 5×5 matrix from the current UI inputs
     const n = PILLARS.length;
     const matrix = [];
@@ -387,7 +397,7 @@ async function runRank() {
       colorScale.domain(data.score_range);
     }
 
-    // Pre-compute global min/max for normalisation in radar/sankey
+    // Pre-compute global min/max for normalisation in radar/contribution charts
     globalMinMax = {};
     Object.keys(weightsUsed).forEach(k => {
       const vals = rankResults.map(r => r[k]).filter(v => v != null);
@@ -490,7 +500,7 @@ async function selectLSOA(code, name) {
 
   renderDetailCard(data);
   drawRadar(data.topsis_inputs);
-  drawSankey(data.topsis_inputs, weightsUsed);
+  drawScoreContribution(data.topsis_inputs, weightsUsed);
 }
 
 // ── Detail card ────────────────────────────────────────────
@@ -664,9 +674,9 @@ function drawRadar(inputs) {
     .attr('stroke', '#2e86de').attr('stroke-width', 2);
 }
 
-// ── Sankey chart ───────────────────────────────────────────
-function drawSankey(inputs, weights) {
-  const svg = d3.select('#sankey-chart');
+// ── Score Contribution Chart ──────────────────────────────
+function drawScoreContribution(inputs, weights) {
+  const svg = d3.select('#contribution-chart');
   svg.selectAll('*').remove();
 
   const activeKeys = Object.keys(weights).filter(k => inputs[k] != null);
@@ -698,31 +708,39 @@ function drawSankey(inputs, weights) {
   contributions.sort((a, b) => b.contribution - a.contribution);
 
   const maxC = d3.max(contributions, d => d.contribution);
-  const xScale = d3.scaleLinear().domain([0, maxC]).range([0, 200]);
+  const xScale = d3.scaleLinear().domain([0, maxC]).range([0, 180]);
   const colorBar = d3.scaleSequential(d3.interpolateBlues).domain([0, maxC]);
+
+  const labelX = 10;
+  const barStartX = 110;
 
   contributions.forEach((d, i) => {
     const y = i * (barH + pad) + 10;
+    const barWidth = xScale(d.contribution);
 
     svg.append('rect')
-      .attr('x', 90).attr('y', y)
-      .attr('width', xScale(d.contribution))
+      .attr('x', barStartX).attr('y', y)
+      .attr('width', barWidth)
       .attr('height', barH)
       .attr('fill', colorBar(d.contribution))
       .attr('rx', 3);
 
     svg.append('text')
-      .attr('x', 85).attr('y', y + barH / 2)
-      .attr('text-anchor', 'end').attr('dominant-baseline', 'middle')
+      .attr('x', labelX).attr('y', y + barH / 2)
+      .attr('text-anchor', 'start').attr('dominant-baseline', 'middle')
       .attr('font-size', '8px').attr('fill', '#444')
-      .text(d.label.length > 16 ? d.label.substring(0, 15) + '…' : d.label);
+      .text(d.label.length > 14 ? d.label.substring(0, 13) + '…' : d.label);
 
-    svg.append('text')
-      .attr('x', 94 + xScale(d.contribution))
-      .attr('y', y + barH / 2)
-      .attr('dominant-baseline', 'middle')
-      .attr('font-size', '8px').attr('fill', '#666')
-      .text((d.contribution * 100).toFixed(1) + '%');
+    if (barWidth > 30) {
+      svg.append('text')
+        .attr('x', barStartX + barWidth - 4)
+        .attr('y', y + barH / 2)
+        .attr('text-anchor', 'end')
+        .attr('dominant-baseline', 'middle')
+        .attr('font-size', '8px').attr('fill', '#fff')
+        .attr('font-weight', '600')
+        .text((d.contribution * 100).toFixed(1) + '%');
+    }
   });
 }
 
