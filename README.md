@@ -31,16 +31,17 @@ On first startup, SA-TOPSIS artifacts are precomputed from `data/master_table.cs
 Three large files are not committed to this repo and must be downloaded manually.
 
 **LSOA Boundaries GeoJSON** — required for the map and spatial weights.
-Download from: https://geoportal.statistics.gov.uk/datasets/ons::lsoa-dec-2021-boundaries-ew-bsc/explore
-Place at: `data/Lower_layer_Super_Output_Areas_December_2021_Boundaries_EW_BSC_V4_6894679968818356315.geojson`
+Download from: https://geoportal.statistics.gov.uk/search?q=Lower_layer_Super_Output_Areas_December_2021_Boundaries_EW_BSC_V4
+Place the file at: `data/Lower_layer_Super_Output_Areas_December_2021_Boundaries_EW_BSC_V4_6894679968818356315.geojson`
 
 **NSPL Postcode Lookup (~911MB)** — only needed if rebuilding master_table.csv from scratch.
-Download from: https://geoportal.statistics.gov.uk/datasets/ons::national-statistics-postcode-lookup-2021-census-february-2025/about
-Place at: `data/mapping/NSPL_FEB_2025_UK.csv`
+Download from: https://geoportal.statistics.gov.uk/datasets/5dd216d9899044348a5b08fee09ac5a4/about
+Place the file at: `data/mapping/NSPL_FEB_2025_UK.csv`
 
 **HM Land Registry Price Paid Data (~5GB)** — only needed if rebuilding annual_medians.csv from scratch.
 Download from: https://www.gov.uk/government/statistical-data-sets/price-paid-data-downloads#bulk-data-downloads
-Place at: `data/pp-complete.csv`
+Look for single file section on the download url for the complete price paid transaction data. 
+Place the file at: `data/pp-complete.csv`
 
 ## Rebuilding from scratch
 
