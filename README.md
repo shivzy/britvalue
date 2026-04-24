@@ -1,84 +1,118 @@
-# Brit-Value
+================================================================================
+BRIT-VALUE: Multi-Criteria Visual Analytics Platform for UK Housing
+Team 112 - CSE6242 Data and Visual Analytics
+================================================================================
 
-A multi-criteria visual analytics platform that ranks all English Lower Layer Super Output Areas (LSOAs) by a composite Opportunity Score. Uses a hybrid AHP + SA-TOPSIS engine with five criteria pillars: Housing Cost, Deprivation, Healthcare Access, Transport, and Green Space.
+DESCRIPTION
+-----------
 
-SA-TOPSIS extends standard TOPSIS with four innovations:
-- Criterion-adaptive normalisation (vector vs percentile-rank based on skewness)
-- Criterion-adaptive ideal/anti-ideal bounds
-- Mahalanobis distance with regional covariance matrices (9 English regions)
-- Spatial smoothing via Queen contiguity weighting (alpha = 0.75)
+Brit-Value is an interactive web application that ranks all 32,844 English 
+neighborhoods (LSOAs) by a composite Opportunity Score based on user priorities.
 
-## Stack
+The system evaluates neighborhoods across 16 criteria in five categories:
+  1. Housing Cost (median price, price trend)
+  2. Deprivation (income, employment, education, health, crime, housing)
+  3. Healthcare Access (travel time to GPs and hospitals)
+  4. Transport (travel time to town centres)
+  5. Green Space (proximity to parks)
 
-- Backend: Python 3.10+, FastAPI, NumPy, Pandas, SciPy, GeoPandas, libpysal
-- Frontend: Vanilla JS, Leaflet 1.9, D3 v7
+Users adjust importance sliders for each criterion, and the system reranks all
+neighborhoods in real time using SA-TOPSIS (Spatially Aware TOPSIS), a novel
+multi-criteria ranking algorithm adapted for housing data. Results display on
+an interactive map with detail cards showing scores, radar charts, and property
+prices for each neighborhood.
 
-## Setup
+The system processes 30M+ property transactions from HM Land Registry combined
+with government data on deprivation, schools, transport, and green space.
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn api:app --port 8000
-```
 
-Open http://localhost:8000 in your browser.
+INSTALLATION
+------------
 
-On first startup, SA-TOPSIS artifacts are precomputed from `data/master_table.csv` (~30 seconds). Subsequent starts load from `data/artifacts/` in ~2 seconds.
+Prerequisites:
+- Python 3.10 or higher
+- Modern web browser (Chrome, Firefox, Safari, or Edge)
 
-## External Data Files (only needed if rebuilding from scratch)
+Steps:
 
-Three large files are not committed to this repo and must be downloaded manually(if needed).
+1. Extract the CODE folder from team112final.zip
 
-**NSPL Postcode Lookup (~911MB)** — only needed if rebuilding master_table.csv from scratch.
-Download from: https://geoportal.statistics.gov.uk/datasets/5dd216d9899044348a5b08fee09ac5a4/about
-Place the file at: `data/mapping/NSPL_FEB_2025_UK.csv`
+2. Navigate to the CODE directory:
+   cd CODE
 
-**HM Land Registry Price Paid Data (~5GB)** — only needed if rebuilding annual_medians.csv from scratch.
-Download from: https://www.gov.uk/government/statistical-data-sets/price-paid-data-downloads#bulk-data-downloads
-Look for single file section on the download url for the complete price paid transaction data. 
-Place the file at: `data/pp-complete.csv`
+3. Create a virtual environment (recommended):
+   python3 -m venv .venv
+   source .venv/bin/activate          # macOS/Linux
+   .venv\Scripts\activate             # Windows
 
-## Rebuilding from scratch
+4. Install dependencies:
+   pip install -r requirements.txt
 
-```bash
-python process_iod.py
-python process_jts.py
-python process_greenspace.py
-python process_schools_spatial.py
-python price_forecast.py
-python build_master_table.py
-```
+5. Verify data files exist:
+   - data/master_table.csv
+   - data/price_forecast.csv
+   - data/artifacts/ (folder with precomputed files)
+   - data/Lower_layer_Super_Output_Areas_*.geojson
 
-## Tests
+All required data files are included in the CODE folder.
 
-```bash
-pytest tests/ -v
-```
 
-## Validation
+EXECUTION
+---------
 
-```bash
-python -m validation.run_all
-```
+1. Start the server:
+   python api.py
 
-Outputs written to `validation/outputs/`.
+   You should see:
+     INFO: Uvicorn running on http://0.0.0.0:8000
 
-## Project Structure
+   First startup takes ~30 seconds to precompute artifacts.
+   Subsequent startups take ~2 seconds.
 
-```
-api.py                  FastAPI app
-sa_topsis.py            SA-TOPSIS engine
-topsis_engine.py        Vanilla TOPSIS (validation baseline)
-ahp.py                  AHP weight derivation
-config.py               Criteria metadata and constants
-price_forecast.py       Holt's model for price trend
-build_master_table.py   Assembles data/master_table.csv
-static/                 Frontend (index.html, app.js, style.css)
-tests/                  Unit tests
-validation/             Ablation, sensitivity, Moran's I
-data/
-  master_table.csv      Primary server input (33,755 LSOAs)
-  price_forecast.csv    Price trend predictions
-  artifacts/            Precomputed SA-TOPSIS artifacts
-```
+2. Open your browser and navigate to:
+   http://localhost:8000
+
+   The map will load in 10-15 seconds.
+
+3. Run a demo:
+   a) Adjust the importance sliders on the left panel
+      (0 = not important, 10 = very important)
+   
+   b) Click "Rank Neighbourhoods"
+      - Map updates with colors: yellow (low score) → red (high score)
+      - Top 10 neighborhoods highlighted in green
+   
+   c) Hover over any neighborhood to see name, score, and price
+   
+   d) Click any neighborhood from top 10 ranked area on the right to open detail card showing:
+      - Opportunity Score and rank
+      - Median property price
+      - School quality and travel times
+      - Radar chart and score breakdown
+   
+   e) Use threshold slider (bottom) to hide areas below a minimum score
+   
+   f) Click "Reset" to start over
+
+4. Stop the server:
+   Press Ctrl+C in the terminal
+
+Advanced (Optional):
+- Click "▶ Advanced: Set Pillar Priorities (AHP)" to use pairwise comparisons
+  instead of sliders for weight assignment
+
+
+TROUBLESHOOTING
+----------------
+
+- If port 8000 is in use, run: uvicorn api:app --port 8001
+  Then navigate to http://localhost:8001
+
+- If map doesn't load, check browser console (F12) for errors
+
+- If pip install fails, try: pip install --upgrade pip
+
+
+================================================================================
+End of README.txt
+================================================================================
