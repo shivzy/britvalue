@@ -1,7 +1,7 @@
-================================================================================
+
 BRIT-VALUE: Multi-Criteria Visual Analytics Platform for UK Housing
 Team 112 - CSE6242 Data and Visual Analytics
-================================================================================
+
 
 DESCRIPTION
 -----------
