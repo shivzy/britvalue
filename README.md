@@ -26,13 +26,9 @@ Open http://localhost:8000 in your browser.
 
 On first startup, SA-TOPSIS artifacts are precomputed from `data/master_table.csv` (~30 seconds). Subsequent starts load from `data/artifacts/` in ~2 seconds.
 
-## External Data Files
+## External Data Files (only needed if rebuilding from scratch)
 
-Three large files are not committed to this repo and must be downloaded manually.
-
-**LSOA Boundaries GeoJSON** — required for the map and spatial weights.
-Download from: https://geoportal.statistics.gov.uk/search?q=Lower_layer_Super_Output_Areas_December_2021_Boundaries_EW_BSC_V4
-Place the file at: `data/Lower_layer_Super_Output_Areas_December_2021_Boundaries_EW_BSC_V4_6894679968818356315.geojson`
+Three large files are not committed to this repo and must be downloaded manually(if needed).
 
 **NSPL Postcode Lookup (~911MB)** — only needed if rebuilding master_table.csv from scratch.
 Download from: https://geoportal.statistics.gov.uk/datasets/5dd216d9899044348a5b08fee09ac5a4/about
