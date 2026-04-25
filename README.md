@@ -56,7 +56,6 @@ Steps:
 
 All required data files are included in the CODE folder.
 
-
 EXECUTION
 ---------
 
@@ -111,7 +110,6 @@ TROUBLESHOOTING
 - If map doesn't load, check browser console (F12) for errors
 
 - If pip install fails, try: pip install --upgrade pip
-
 
 
 End of README.txt
