@@ -526,9 +526,24 @@ function renderDetailCard(data) {
     return `${quality} Decile ${dec}/10 ${dec >= 8 ? '(low deprivation)' : dec >= 5 ? '(average)' : '(high deprivation)'}`;
   };
 
+  // Format price trend with color indicator
+  const formatTrend = v => {
+    if (v == null) return '—';
+    const sign = v >= 0 ? '+' : '';
+    const emoji = v >= 10 ? '📈' : v >= 0 ? '➡️' : '📉';
+    return `${sign}${Number(v).toFixed(1)}% ${emoji}`;
+  };
+
+  // Combined price info in one line
+  const priceInfo = [
+    t.median_price != null ? `£${fmt(t.median_price)}` : '—',
+    formatTrend(t.price_trend_pct),
+    d.price_transaction_count != null ? `${fmt(d.price_transaction_count)} sales` : '—'
+  ].join(' | ');
+
   const rows = [
     { label: 'TOPSIS Score',          value: score != null ? score.toFixed(3) : '—',                                    icon: '🏆' },
-    { label: 'Median Price',           value: t.median_price != null ? `£${fmt(t.median_price)}` : '—',                  icon: '🏠' },
+    { label: 'Price (Now | Trend | Data)', value: priceInfo,                                                            icon: '🏠' },
     { label: 'Crime deprivation',      value: decileLabel(t.crime_rank),                                                  icon: '🔒' },
     { label: 'Education deprivation',  value: decileLabel(t.education_rank),                                              icon: '📚' },
     { label: 'Income deprivation',     value: decileLabel(t.income_rank),                                                 icon: '💷' },
