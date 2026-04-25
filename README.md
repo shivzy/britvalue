@@ -61,7 +61,7 @@ EXECUTION
 ---------
 
 1. Start the server:
-   python api.py
+   uvicorn api:app --host 0.0.0.0 --port 8000
 
    You should see:
      INFO: Uvicorn running on http://0.0.0.0:8000
